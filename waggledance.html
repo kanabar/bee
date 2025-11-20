@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waggle Dance Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 30px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .panel-title {
+            font-size: 1.3em;
+            color: #444;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        #environment {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            position: relative;
+            background: radial-gradient(circle at center, #fffcf0 0%, #f0e6d2 100%);
+            cursor: crosshair;
+            overflow: hidden;
+        }
+        
+        #hive {
+            width: 100%;
+            height: 400px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            position: relative;
+            background: linear-gradient(45deg, #3a3a3a 25%, #2a2a2a 25%, #2a2a2a 50%, #3a3a3a 50%, #3a3a3a 75%, #2a2a2a 75%, #2a2a2a);
+            background-size: 20px 20px;
+            overflow: hidden;
+        }
+        
+        .sun {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, #ffeb3b, #ffc107);
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+        
+        .hive-center {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: #8b6914;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid #654321;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+        }
+        
+        .resource {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff6b9d, #c44569);
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            transition: transform 0.2s;
+            z-index: 10;
+        }
+        
+        .resource:hover {
+            transform: scale(1.2);
+        }
+        
+        .bee {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            transition: none;
+            z-index: 20;
+        }
+        
+        .bee-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, #ffd54f 0%, #333 20%, #ffd54f 40%, #333 60%, #ffd54f 80%, #333 100%);
+            border-radius: 50%;
+            position: relative;
+        }
+        
+        .bee-wing {
+            position: absolute;
+            width: 15px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            top: 5px;
+        }
+        
+        .bee-wing.left {
+            left: -8px;
+        }
+        
+        .bee-wing.right {
+            right: -8px;
+        }
+        
+        .dance-path {
+            position: absolute;
+            stroke: rgba(255, 193, 7, 0.4);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5, 5;
+            pointer-events: none;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .control-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .control-group input[type="range"] {
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        
+        .control-group .value {
+            text-align: center;
+            color: #764ba2;
+            font-weight: 600;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .info-box h3 {
+            color: #1565c0;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .stat {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .stat-value {
+            font-size: 1.4em;
+            color: #764ba2;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🐝 Waggle Dance Simulator</h1>
+        <p class="subtitle">Click in the environment to place a flower resource and watch the bee communicate its location!</p>
+        
+        <div class="main-content">
+            <div class="panel">
+                <h2 class="panel-title">Environment View</h2>
+                <div id="environment">
+                    <div class="sun" id="sun">☀️</div>
+                    <div class="hive-center" style="top: 50%; left: 50%; transform: translate(-50%, -50%);">🏠</div>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2 class="panel-title">Inside the Hive</h2>
+                <div id="hive">
+                    <svg id="dancePath" style="position: absolute; width: 100%; height: 100%; pointer-events: none;"></svg>
+                    <div class="bee" id="dancingBee" style="display: none;">
+                        <div class="bee-body">
+                            <div class="bee-wing left"></div>
+                            <div class="bee-wing right"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <label for="sunAngle">Sun Position (degrees)</label>
+                <input type="range" id="sunAngle" min="0" max="360" value="90" step="5">
+                <div class="value" id="sunAngleValue">90°</div>
+            </div>
+            
+            <div class="control-group">
+                <label for="danceSpeed">Dance Speed</label>
+                <input type="range" id="danceSpeed" min="0.5" max="3" value="1" step="0.1">
+                <div class="value" id="danceSpeedValue">1x</div>
+            </div>
+            
+            <div class="control-group">
+                <label>Resource Quality</label>
+                <select id="resourceQuality" style="width: 100%; padding: 5px; border-radius: 5px; border: 1px solid #ddd;">
+                    <option value="low">Low Quality</option>
+                    <option value="medium" selected>Medium Quality</option>
+                    <option value="high">High Quality</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="button-group">
+            <button onclick="startDance()">Start Dance</button>
+            <button onclick="stopDance()">Stop Dance</button>
+            <button onclick="clearResources()">Clear Resources</button>
+            <button onclick="randomResource()">Random Resource</button>
+        </div>
+        
+        <div class="info-box">
+            <h3>Dance Information</h3>
+            <p id="danceInfo">Click in the environment to place a flower resource. The bee will perform a waggle dance to communicate its location to other bees.</p>
+            
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat">
+                    <div class="stat-label">Direction</div>
+                    <div class="stat-value" id="statDirection">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Distance</div>
+                    <div class="stat-value" id="statDistance">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Dance Angle</div>
+                    <div class="stat-value" id="statAngle">-</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Waggle Duration</div>
+                    <div class="stat-value" id="statDuration">-</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let resources = [];
+        let currentResource = null;
+        let animationId = null;
+        let sunAngle = 90;
+        let danceSpeed = 1;
+        
+        const environment = document.getElementById('environment');
+        const hive = document.getElementById('hive');
+        const sun = document.getElementById('sun');
+        const dancingBee = document.getElementById('dancingBee');
+        const dancePath = document.getElementById('dancePath');
+        
+        // Update sun position
+        function updateSunPosition() {
+            const radius = 150;
+            const centerX = environment.offsetWidth / 2;
+            const centerY = environment.offsetHeight / 2;
+            
+            const angleRad = (sunAngle - 90) * Math.PI / 180;
+            const x = centerX + radius * Math.cos(angleRad);
+            const y = centerY + radius * Math.sin(angleRad);
+            
+            sun.style.left = (x - 30) + 'px';
+            sun.style.top = (y - 30) + 'px';
+        }
+        
+        // Add resource on click
+        environment.addEventListener('click', function(e) {
+            const rect = environment.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Don't place resources too close to center (hive)
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+            const distance = Math.sqrt(Math.pow(x - centerX, 2) + Math.pow(y - centerY, 2));
+            
+            if (distance < 40) return;
+            
+            // Clear previous resources
+            clearResources();
+            
+            // Add new resource
+            const resource = document.createElement('div');
+            resource.className = 'resource';
+            resource.style.left = (x - 20) + 'px';
+            resource.style.top = (y - 20) + 'px';
+            resource.innerHTML = '🌸';
+            
+            environment.appendChild(resource);
+            resources.push({element: resource, x: x, y: y});
+            currentResource = {x: x, y: y};
+            
+            updateDanceInfo();
+        });
+        
+        // Calculate dance parameters
+        function calculateDanceParams() {
+            if (!currentResource) return null;
+            
+            const centerX = environment.offsetWidth / 2;
+            const centerY = environment.offsetHeight / 2;
+            
+            // Calculate distance (in pixels, we'll convert to "meters")
+            const distance = Math.sqrt(
+                Math.pow(currentResource.x - centerX, 2) + 
+                Math.pow(currentResource.y - centerY, 2)
+            );
+            
+            // Calculate angle from hive to resource
+            const resourceAngle = Math.atan2(
+                currentResource.y - centerY,
+                currentResource.x - centerX
+            ) * 180 / Math.PI + 90;
+            
+            // Calculate dance angle (relative to sun)
+            let danceAngle = resourceAngle - sunAngle;
+            while (danceAngle < 0) danceAngle += 360;
+            while (danceAngle >= 360) danceAngle -= 360;
+            
+            // Waggle duration (proportional to distance)
+            const waggleDuration = distance / 100;
+            
+            return {
+                distance: distance,
+                resourceAngle: resourceAngle,
+                danceAngle: danceAngle,
+                waggleDuration: waggleDuration
+            };
+        }
+        
+        // Update dance information display
+        function updateDanceInfo() {
+            const params = calculateDanceParams();
+            if (!params) return;
+            
+            document.getElementById('stats').style.display = 'grid';
+            document.getElementById('statDirection').textContent = Math.round(params.resourceAngle) + '°';
+            document.getElementById('statDistance').textContent = Math.round(params.distance) + 'm';
+            document.getElementById('statAngle').textContent = Math.round(params.danceAngle) + '°';
+            document.getElementById('statDuration').textContent = params.waggleDuration.toFixed(1) + 's';
+            
+            document.getElementById('danceInfo').textContent = 
+                `The bee is indicating a resource ${Math.round(params.distance)} meters away at ${Math.round(params.resourceAngle)}° from north. ` +
+                `The waggle dance angle is ${Math.round(params.danceAngle)}° from vertical (sun direction).`;
+        }
+        
+        // Perform waggle dance animation
+        function performWaggleDance() {
+            const params = calculateDanceParams();
+            if (!params) return;
+            
+            dancingBee.style.display = 'block';
+            
+            const centerX = hive.offsetWidth / 2;
+            const centerY = hive.offsetHeight / 2;
+            const waggleLength = Math.min(80, 30 + params.distance / 5);
+            
+            // Create figure-8 path
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            const angleRad = (params.danceAngle - 90) * Math.PI / 180;
+            
+            const x1 = centerX + waggleLength * Math.cos(angleRad);
+            const y1 = centerY + waggleLength * Math.sin(angleRad);
+            const x2 = centerX - waggleLength * Math.cos(angleRad);
+            const y2 = centerY - waggleLength * Math.sin(angleRad);
+            
+            const pathData = `
+                M ${centerX} ${centerY}
+                L ${x1} ${y1}
+                Q ${x1 + 30} ${y1 - 30}, ${centerX} ${centerY}
+                L ${x2} ${y2}
+                Q ${x2 - 30} ${y2 + 30}, ${centerX} ${centerY}
+            `;
+            
+            path.setAttribute('d', pathData);
+            path.setAttribute('class', 'dance-path');
+            dancePath.innerHTML = '';
+            dancePath.appendChild(path);
+            
+            // Animate bee along path
+            let progress = 0;
+            const quality = document.getElementById('resourceQuality').value;
+            const vigorMultiplier = quality === 'high' ? 1.5 : quality === 'low' ? 0.5 : 1;
+            
+            function animate() {
+                progress += 0.02 * danceSpeed * vigorMultiplier;
+                if (progress > 1) progress = 0;
+                
+                // Figure-8 motion
+                const t = progress * 2 * Math.PI;
+                let x, y;
+                
+                if (progress < 0.25) {
+                    // Waggle run forward
+                    const p = progress * 4;
+                    x = centerX + (x1 - centerX) * p;
+                    y = centerY + (y1 - centerY) * p;
+                    // Add waggle
+                    const waggleOffset = Math.sin(t * 20) * 5;
+                    x += waggleOffset * Math.cos(angleRad + Math.PI/2);
+                    y += waggleOffset * Math.sin(angleRad + Math.PI/2);
+                } else if (progress < 0.5) {
+                    // Circle back right
+                    const p = (progress - 0.25) * 4;
+                    const circleAngle = p * Math.PI;
+                    x = x1 - waggleLength * Math.cos(angleRad) * (1 - Math.cos(circleAngle));
+                    y = y1 - waggleLength * Math.sin(angleRad) * (1 - Math.cos(circleAngle));
+                    x += 30 * Math.sin(circleAngle) * Math.cos(angleRad + Math.PI/2);
+                    y += 30 * Math.sin(circleAngle) * Math.sin(angleRad + Math.PI/2);
+                } else if (progress < 0.75) {
+                    // Waggle run backward
+                    const p = (progress - 0.5) * 4;
+                    x = centerX + (x2 - centerX) * p;
+                    y = centerY + (y2 - centerY) * p;
+                    // Add waggle
+                    const waggleOffset = Math.sin(t * 20) * 5;
+                    x += waggleOffset * Math.cos(angleRad + Math.PI/2);
+                    y += waggleOffset * Math.sin(angleRad + Math.PI/2);
+                } else {
+                    // Circle back left
+                    const p = (progress - 0.75) * 4;
+                    const circleAngle = p * Math.PI;
+                    x = x2 - waggleLength * Math.cos(angleRad) * (1 - Math.cos(circleAngle));
+                    y = y2 - waggleLength * Math.sin(angleRad) * (1 - Math.cos(circleAngle));
+                    x -= 30 * Math.sin(circleAngle) * Math.cos(angleRad + Math.PI/2);
+                    y -= 30 * Math.sin(circleAngle) * Math.sin(angleRad + Math.PI/2);
+                }
+                
+                dancingBee.style.left = (x - 10) + 'px';
+                dancingBee.style.top = (y - 15) + 'px';
+                dancingBee.style.transform = `rotate(${params.danceAngle}deg)`;
+                
+                // Animate wings during waggle
+                const wings = dancingBee.querySelectorAll('.bee-wing');
+                if (progress < 0.25 || (progress >= 0.5 && progress < 0.75)) {
+                    wings.forEach(wing => {
+                        wing.style.animation = 'flutter 0.05s infinite';
+                    });
+                } else {
+                    wings.forEach(wing => {
+                        wing.style.animation = 'none';
+                    });
+                }
+                
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            animate();
+        }
+        
+        // Control functions
+        function startDance() {
+            if (!currentResource) {
+                alert('Please place a resource first by clicking in the environment!');
+                return;
+            }
+            stopDance();
+            performWaggleDance();
+        }
+        
+        function stopDance() {
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+                animationId = null;
+            }
+            dancingBee.style.display = 'none';
+            dancePath.innerHTML = '';
+        }
+        
+        function clearResources() {
+            stopDance();
+            resources.forEach(r => r.element.remove());
+            resources = [];
+            currentResource = null;
+            document.getElementById('stats').style.display = 'none';
+            document.getElementById('danceInfo').textContent = 
+                'Click in the environment to place a flower resource. The bee will perform a waggle dance to communicate its location to other bees.';
+        }
+        
+        function randomResource() {
+            clearResources();
+            const angle = Math.random() * 2 * Math.PI;
+            const distance = 60 + Math.random() * 120;
+            const centerX = environment.offsetWidth / 2;
+            const centerY = environment.offsetHeight / 2;
+            
+            const x = centerX + distance * Math.cos(angle);
+            const y = centerY + distance * Math.sin(angle);
+            
+            const resource = document.createElement('div');
+            resource.className = 'resource';
+            resource.style.left = (x - 20) + 'px';
+            resource.style.top = (y - 20) + 'px';
+            resource.innerHTML = '🌸';
+            
+            environment.appendChild(resource);
+            resources.push({element: resource, x: x, y: y});
+            currentResource = {x: x, y: y};
+            
+            updateDanceInfo();
+        }
+        
+        // Event listeners for controls
+        document.getElementById('sunAngle').addEventListener('input', function(e) {
+            sunAngle = parseInt(e.target.value);
+            document.getElementById('sunAngleValue').textContent = sunAngle + '°';
+            updateSunPosition();
+            updateDanceInfo();
+        });
+        
+        document.getElementById('danceSpeed').addEventListener('input', function(e) {
+            danceSpeed = parseFloat(e.target.value);
+            document.getElementById('danceSpeedValue').textContent = danceSpeed + 'x';
+        });
+        
+        // Add CSS animation for wing flutter
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes flutter {
+                0%, 100% { transform: scaleY(1); }
+                50% { transform: scaleY(0.3); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize
+        updateSunPosition();
+    </script>
+</body>
+</html>
